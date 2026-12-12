@@ -1,0 +1,30 @@
+# Dependency updates.
+#
+# fim is standard-library Python in a Docker image, so the base image is the
+# only dependency to keep current. Monthly, with a cooldown that keeps a
+# release out of a PR until it is a week old (two for a major). Dependabot
+# raises no security updates for images, so there is no security group.
+#
+# Nothing merges these by itself: the repository has no CI on pull requests,
+# so every PR waits for a person.
+#
+# No docker-compose entry: the instance templates pull rolling tags (main,
+# master) and postgres:18-alpine, so the only update Dependabot could offer is
+# a Postgres major, which an existing instance's data directory can't start on
+# without a dump and restore.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: monthly
+      day: monday # ignored for monthly; kept for readability
+      time: "06:00"
+      timezone: Europe/Warsaw
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      docker:
+        patterns:
+          - "*"
